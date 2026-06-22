@@ -8,6 +8,7 @@ import { requireFields } from '../middlewares/validator.middleware.js';
 export const transactionRoutes = Router();
 
 transactionRoutes.get('/', requireRoles([UserRole.OWNER, UserRole.MANAGER]), controller.index);
+transactionRoutes.get('/export/profit', requireRoles([UserRole.OWNER, UserRole.MANAGER]), auditMiddleware('EXPORT_PROFIT', 'transactions'), controller.exportProfit);
 transactionRoutes.post('/', requireRoles([UserRole.OWNER, UserRole.MANAGER]), requireFields(['type', 'category', 'amount', 'description', 'storeId', 'date']), auditMiddleware('CREATE_TRANSACTION', 'transactions'), controller.create);
 transactionRoutes.put('/:id', requireRoles([UserRole.OWNER]), auditMiddleware('UPDATE_TRANSACTION', 'transactions'), controller.update);
 transactionRoutes.delete('/:id', requireRoles([UserRole.OWNER]), auditMiddleware('DELETE_TRANSACTION', 'transactions'), controller.remove);

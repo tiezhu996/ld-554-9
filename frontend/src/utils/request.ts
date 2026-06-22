@@ -15,9 +15,25 @@ request.interceptors.request.use((config) => {
 });
 
 request.interceptors.response.use(
-  (response) => response.data,
-  (error) => {
+  (response) => {
+    if (response.config.responseType === 'blob') {
+      return response;
+    }
+    return response.data;
+  },
+  async (error) => {
     const status = error.response?.status;
+    if (error.config?.responseType === 'blob' && error.response?.data) {
+      try {
+        const text = await error.response.data.text();
+        const errData = JSON.parse(text);
+        ElMessage.error(errData.message ?? '请求失败');
+        return Promise.reject(new Error(errData.message ?? '请求失败'));
+      } catch {
+        ElMessage.error('导出失败，请稍后重试');
+        return Promise.reject(error);
+      }
+    }
     if (status === 401) {
       ElMessage.error('登录已过期，请重新登录');
       router.push('/login');

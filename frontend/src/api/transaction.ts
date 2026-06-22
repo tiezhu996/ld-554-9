@@ -7,3 +7,10 @@ export function fetchTransactions(params = {}) {
 export function createTransaction(data: Record<string, unknown>) {
   return request.post('/transactions', data);
 }
+
+export function exportProfit(params = {}) {
+  return request.get('/transactions/export/profit', {
+    params,
+    responseType: 'blob'
+  });
+}
